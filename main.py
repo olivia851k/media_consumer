@@ -17,6 +17,7 @@ from PyQt6.QtGui import QShortcut, QAction, QKeySequence
 from pynput import keyboard
 from functools import partial
 from watch_state import *
+from settings import *
 
 class Monitor:
     def __init__(self, program):
@@ -217,8 +218,14 @@ class GUI(QMainWindow):
         default_layout.addWidget(self.set_as_default_button)
         default_layout.addWidget(self.restore_default_button)
 
+        watch_layout = QHBoxLayout()
         self.watch_button = QPushButton('Watch')
         self.watch_button.clicked.connect(self.watch)
+        self.resume_button = QPushButton('Resume')
+        self.resume_button.clicked.connect(self.resume)
+        self.resume_button.hide()
+        watch_layout.addWidget(self.watch_button)
+        watch_layout.addWidget(self.resume_button)
 
         tab.addLayout(iterations_layout)
         tab.addLayout(playing_time_layout)
@@ -227,7 +234,7 @@ class GUI(QMainWindow):
         tab.addLayout(time_stats_layout)
         tab.addLayout(captions_layout)
         tab.addLayout(default_layout)
-        tab.addWidget(self.watch_button)
+        tab.addLayout(watch_layout)
 
         tab_widget.setLayout(tab)
         return tab_widget
@@ -523,6 +530,13 @@ class GUI(QMainWindow):
             new_program.load_watch_params(old_program)
         save_program(program_path, new_program)
 
+    def update_resume_button(self):
+        if self.resume_i != 0 and self.resume_i != self.program.iterations:
+            self.resume_button.setText(f'Resume: {self.resume_i}')
+            self.resume_button.show()
+        else:
+            self.resume_button.hide()
+
     def new_consumer(self):
         self.save_program()
         self.consumer = Consumer(self.program)
@@ -530,11 +544,13 @@ class GUI(QMainWindow):
     def watch(self):
         self.new_consumer()
         self.resume_i = self.consumer.watch()
+        self.update_resume_button()
         self.update_stats()
 
     def resume(self):
         self.new_consumer()
-        self.consumer.watch(i = self.resume_i)
+        self.resume_i = self.consumer.watch(i = self.resume_i)
+        self.update_resume_button()
         self.update_stats()
 
     def pause_then_watch(self):
@@ -673,6 +689,7 @@ class Consumer:
         tick_time = 0.01
         watch_input = WatchInput.NONE
         idle_time = self.program.idle_time
+        i = 0
         for i in range(int(duration/tick_time)):
             time.sleep(tick_time)
             watch_input = self.monitor.collapse_input_queue()
@@ -683,13 +700,14 @@ class Consumer:
                 self.program.press_pyautogui(WatchAction.KEEP_AWAKE)
                 idle_time += self.program.idle_time
                 self.monitor.start()
-        return watch_input
+        time_elapsed = i * tick_time
+        return watch_input, time_elapsed
     
     def watch(self, i=0):
         self.state = WatchState.START
         self.monitor.start()
         while self.state != WatchState.ESCAPED:
-            watch_input = self.sleep_eye_open(self.get_state_time(self.state))
+            watch_input, time_elapsed = self.sleep_eye_open(self.get_state_time(self.state))
             next_state, i = get_next_state(self.state, self.program.iterations, i, watch_input, self.program.start_breathing, self.program.end_breathing, False)
             print(next_state, i)
             action_sequence = change_state(self.state, next_state, watch_input)
@@ -708,4 +726,7 @@ def start_gui():
     gui = GUI(app)
     gui.show()
     sys.exit(app.exec())
+
+if not sys.flags.interactive:
+    start_gui()
 
