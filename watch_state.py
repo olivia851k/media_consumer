@@ -112,7 +112,8 @@ def change_state(state, new_state, watch_input):
             invalid_state_transition(state, new_state)
     elif state == WatchState.BREATHING:
         if new_state == WatchState.LINGERING_CAPTIONS:
-            action_sequence.append(WatchAction.PLAY)
+            if watch_input != WatchInput.PLAY:
+                action_sequence.append(WatchAction.PLAY)
         elif new_state == WatchState.ESCAPED:
             if watch_input == WatchInput.PLAY:
                 action_sequence.append(WatchAction.PLAY)

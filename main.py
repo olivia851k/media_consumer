@@ -127,6 +127,7 @@ class GUI(QMainWindow):
         for program_name in program_list:
             self.programs[program_name] = Program(program_name)
         self.programs['vlc'].captions_key='v'
+        self.programs['vlc'].play_after_breath_key='x'
         self.programs['vlc'].playing_time=300
         self.programs['vlc'].iterations=6
         self.programs['vlc'].start_breathing=True
@@ -260,6 +261,8 @@ class GUI(QMainWindow):
         captions_key_layout, self.captions_key_line_edit, self.captions_key_valid_label = key_widgets
         key_widgets = init_key_option('Keep awake')
         keep_awake_key_layout, self.keep_awake_key_line_edit, self.keep_awake_key_valid_label = key_widgets
+        key_widgets = init_key_option('Play after breath')
+        play_after_breath_key_layout, self.play_after_breath_key_line_edit, self.play_after_breath_key_valid_label = key_widgets
 
         captions_options_type_layout = QHBoxLayout()
         self.captions_options_type_combo_box = QComboBox()
@@ -290,6 +293,7 @@ class GUI(QMainWindow):
         tab.addLayout(play_key_layout)
         tab.addLayout(captions_key_layout)
         tab.addLayout(keep_awake_key_layout)
+        tab.addLayout(play_after_breath_key_layout)
         tab.addLayout(captions_time_layout)
         tab.addLayout(captions_options_type_layout)
         tab.addLayout(captions_ling_pre_layout)
@@ -487,6 +491,7 @@ class GUI(QMainWindow):
         self.play_key_line_edit.setText(program.play_key)
         self.captions_key_line_edit.setText(program.captions_key)
         self.keep_awake_key_line_edit.setText(program.keep_awake_key)
+        self.play_after_breath_key_line_edit.setText(program.play_after_breath_key)
         self.captions_options_type_combo_box.setCurrentIndex(program.captions_options_type)
         self.captions_time_spin_box.setValue(program.playing_captions_time)
         set_checked(self.lingering_captions_check_box, program.lingering_captions)
@@ -519,6 +524,7 @@ class GUI(QMainWindow):
         self.program.play_key = save_key(self.program.play_key, self.play_key_line_edit)
         self.program.captions_key = save_key(self.program.captions_key, self.captions_key_line_edit)
         self.program.keep_awake_key = save_key(self.program.keep_awake_key, self.keep_awake_key_line_edit)
+        self.program.play_after_breath_key = save_key(self.program.play_after_breath_key, self.play_after_breath_key_line_edit)
         self.program.caption_options_type = CaptionsOptionsType(self.captions_options_type_combo_box.currentIndex())
         self.program.playing_captions_time = self.captions_time_spin_box.value()
         self.program.lingering_captions = is_checked(self.lingering_captions_check_box)
@@ -565,6 +571,7 @@ class Program:
     captions_key: str = 'c'
     fullscreen_key: str = 'f'
     keep_awake_key: str = "'"
+    play_after_breath_key: str = 'b'
     
     iterations: int = 3
     playing_time: int = 90
@@ -599,6 +606,9 @@ class Program:
         elif action == WatchAction.KEEP_AWAKE:
             time.sleep(0.1)
             pyautogui.press(self.keep_awake_key)
+        elif action == WatchAction.PLAY_AFTER_BREATH:
+            time.sleep(0.1)
+            pyautogui.press(self.play_after_breath_key)
 
     def key_to_input(self, key):
         key = key_to_str(key)
