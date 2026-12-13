@@ -9,7 +9,6 @@ class WatchState(Enum):
     PLAY = 4
     PRE_CAPTIONS = 5
     MANUAL_PAUSED = 6
-    QUITTING = 7
 
 class WatchAction(Enum):
     FOCUS_PLAYER = 0
@@ -40,7 +39,7 @@ def invalid_state_transition(state, new_state):
 # question as to whether to add in a breathing state after a manual pause if start_breathing == True
 def get_next_state(state, iterations, i, watch_input, start_breathing, end_breathing, should_skip):
     next_state = WatchState.ESCAPED
-    if watch_input == WatchInput.FULLSCREEN:
+    if watch_input == WatchInput.FULLSCREEN or watch_input == WatchInput.QUIT:
         next_state = WatchState.ESCAPED
     elif state == WatchState.START:
         if start_breathing:
@@ -128,11 +127,11 @@ def change_state(state, new_state, watch_input):
         elif new_state == WatchState.MANUAL_PAUSED:
             pass
         elif new_state == WatchState.ESCAPED:
-            action_sequence.extend([WatchAction.PLAY,
-                                    WatchAction.FOCUS_SELF])
-        elif new_state == WatchState.QUITTING:
-            action_sequence.extend([WatchAction.FULLSCREEN,
-                                    WatchAction.FOCUS_SELF])
+            if watch_input == WatchInput.QUIT:
+                action_sequence.append(WatchAction.FULLSCREEN)
+            else:
+                action_sequence.append(WatchAction.PLAY)
+            action_sequence.append(WatchAction.FOCUS_SELF)
         else:
             invalid_state_transition(state, new_state)
     elif state == WatchState.PLAY:
@@ -141,12 +140,11 @@ def change_state(state, new_state, watch_input):
         elif new_state == WatchState.MANUAL_PAUSED:
             action_sequence.append(WatchAction.ENABLE_CAPTIONS)
         elif new_state == WatchState.ESCAPED:
-            action_sequence.extend([WatchAction.PLAY,
-                                    WatchAction.ENABLE_CAPTIONS,
-                                    WatchAction.FOCUS_SELF])
-        elif new_state == WatchState.QUITTING:
-            action_sequence.extend([WatchAction.FULLSCREEN,
-                                    WatchAction.ENABLE_CAPTIONS,
+            if watch_input == WatchInput.QUIT:
+                action_sequence.append(WatchAction.FULLSCREEN)
+            else:
+                action_sequence.append(WatchAction.PLAY)
+            action_sequence.extend([WatchAction.ENABLE_CAPTIONS,
                                     WatchAction.FOCUS_SELF])
         else:
             invalid_state_transition(state, new_state)
@@ -158,11 +156,9 @@ def change_state(state, new_state, watch_input):
         elif new_state == WatchState.ESCAPED:
             if watch_input != WatchInput.FULLSCREEN:
                 action_sequence.append(WatchAction.FULLSCREEN)
-            action_sequence.extend([WatchAction.PLAY,
-                                    WatchAction.FOCUS_SELF])
-        elif new_state == WatchState.QUITTING:
-            action_sequence.extend([WatchAction.FULLSCREEN,
-                                    WatchAction.FOCUS_SELF])
+            if watch_input != WatchInput.QUIT:
+                action_sequence.append(WatchAction.PLAY)
+            action_sequence.append(WatchAction.FOCUS_SELF)
         else:
             invalid_state_transition(state, new_state)
     elif state == WatchState.MANUAL_PAUSED:

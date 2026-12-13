@@ -259,6 +259,8 @@ class GUI(QMainWindow):
         play_key_layout, self.play_key_line_edit, self.play_key_valid_label = key_widgets
         key_widgets = init_key_option('Captions')
         captions_key_layout, self.captions_key_line_edit, self.captions_key_valid_label = key_widgets
+        key_widgets = init_key_option('Quit when over')
+        quit_key_layout, self.quit_key_line_edit, self.quit_key_valid_label = key_widgets
         key_widgets = init_key_option('Keep awake')
         keep_awake_key_layout, self.keep_awake_key_line_edit, self.keep_awake_key_valid_label = key_widgets
         key_widgets = init_key_option('Play after breath')
@@ -292,6 +294,7 @@ class GUI(QMainWindow):
         tab.addLayout(fullscreen_key_layout)
         tab.addLayout(play_key_layout)
         tab.addLayout(captions_key_layout)
+        tab.addLayout(quit_key_layout)
         tab.addLayout(keep_awake_key_layout)
         tab.addLayout(play_after_breath_key_layout)
         tab.addLayout(captions_time_layout)
@@ -490,6 +493,7 @@ class GUI(QMainWindow):
         self.fullscreen_key_line_edit.setText(program.fullscreen_key)
         self.play_key_line_edit.setText(program.play_key)
         self.captions_key_line_edit.setText(program.captions_key)
+        self.quit_key_line_edit.setText(program.quit_key)
         self.keep_awake_key_line_edit.setText(program.keep_awake_key)
         self.play_after_breath_key_line_edit.setText(program.play_after_breath_key)
         self.captions_options_type_combo_box.setCurrentIndex(program.captions_options_type)
@@ -523,6 +527,7 @@ class GUI(QMainWindow):
         self.program.fullscreen_key = save_key(self.program.fullscreen_key, self.fullscreen_key_line_edit)
         self.program.play_key = save_key(self.program.play_key, self.play_key_line_edit)
         self.program.captions_key = save_key(self.program.captions_key, self.captions_key_line_edit)
+        self.program.quit_key = save_key(self.program.quit_key, self.quit_key_line_edit)
         self.program.keep_awake_key = save_key(self.program.keep_awake_key, self.keep_awake_key_line_edit)
         self.program.play_after_breath_key = save_key(self.program.play_after_breath_key, self.play_after_breath_key_line_edit)
         self.program.caption_options_type = CaptionsOptionsType(self.captions_options_type_combo_box.currentIndex())
@@ -571,6 +576,7 @@ class Program:
     captions_key: str = 'c'
     fullscreen_key: str = 'f'
     keep_awake_key: str = "'"
+    quit_key: str = 'q'
     play_after_breath_key: str = 'b'
     
     iterations: int = 3
@@ -609,6 +615,9 @@ class Program:
         elif action == WatchAction.PLAY_AFTER_BREATH:
             time.sleep(0.1)
             pyautogui.press(self.play_after_breath_key)
+        elif action == WatchAction.QUIT:
+            time.sleep(0.1)
+            pyautogui.press(self.quit_key)
 
     def key_to_input(self, key):
         key = key_to_str(key)
